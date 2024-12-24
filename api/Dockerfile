@@ -10,13 +10,14 @@ RUN apt-get update && apt-get install -y \
     libpng-dev && \
     apt-get clean
 
-WORKDIR /app
+WORKDIR /usr/src/app
 
-COPY requirements.txt .
+COPY requirements.txt ./
 
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-RUN pip list
-ENTRYPOINT [ "python", "app.py" ]
+EXPOSE 5000
+
+ENTRYPOINT [ "python", "run.py" ]

@@ -8,26 +8,26 @@ interface WebcamStreamProps {
 }
 
 export function WebcamStream({ wsEndpoint }: WebcamStreamProps) {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  
+
   const {
+    canvasRef,
+    videoRef,
     isStreaming,
     startStream,
     stopStream,
     sendNextImage
   } = useWebcamStream(wsEndpoint);
 
-  const handleStartClick = async () => {
-    const stream = await startStream();
-    if (stream && videoRef.current) {
-      videoRef.current.srcObject = stream;
-    }
-  };
+  // const handleStartClick = async () => {
+  //   const stream = await startStream();
+  //   if (stream && videoRef.current) {
+  //     videoRef.current.srcObject = stream;
+  //   }
+  // };
 
   useEffect(() => {
     if (isStreaming && videoRef.current && canvasRef.current) {
-      sendNextImage(videoRef.current, canvasRef.current);
+      sendNextImage();
     }
   }, [isStreaming, sendNextImage]);
 
@@ -55,7 +55,7 @@ export function WebcamStream({ wsEndpoint }: WebcamStreamProps) {
       </div>
       
       <button
-        onClick={isStreaming ? stopStream : handleStartClick}
+        onClick={isStreaming ? stopStream : startStream}
         className={`
           flex items-center gap-2 px-6 py-3 rounded-full font-medium
           ${isStreaming 

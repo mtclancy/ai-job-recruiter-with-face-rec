@@ -15,31 +15,33 @@ services:
 
   ui:
     build:
-        context: ./camera-ui
+        context: ./camera-ui-new
         dockerfile: Dockerfile
     ports:
       - "5173:5173"
     volumes:
-      - ./camera-ui:/app
+      - ./camera-ui-new:/app
       - /app/node_modules
     environment:
       - NODE_ENV=development
       - CHOKIDAR_USEPOLLING=true
 
-  # python-app:
-  #   build: 
-  #     context: ./app
-  #     dockerfile: Dockerfile
-  #   container_name: face-recognition-app
-  #   depends_on:
-  #     - db
-  #   environment:
-  #     # Your Python code can reference these to connect to Postgres
-  #     - DB_HOST=db
-  #     - DB_PORT=5432
-  #     - DB_NAME=face_db
-  #     - DB_USER=face_user
-  #     - DB_PASSWORD=face_password
+  python-app:
+    build: 
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: face-recognition-app
+    ports:
+      - "5001:5000"
+    depends_on:
+      - db
+    environment:
+      # Your Python code can reference these to connect to Postgres
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_NAME=face_db
+      - DB_USER=face_user
+      - DB_PASSWORD=face_password
 
 volumes:
   db-data:

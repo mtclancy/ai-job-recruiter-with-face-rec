@@ -3,26 +3,23 @@ import { captureImage, sendImage } from '../utils/imageUtils';
 
 export const useWebcamStream = (endpoint: string) => {
   const [isStreaming, setIsStreaming] = useState(false);
-  const streamRef = useRef<MediaStream | null>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null)
   const isSendingRef = useRef(false);
 
-  const sendNextImage = useCallback(async (video: HTMLVideoElement, canvas: HTMLCanvasElement) => {
-    console.log("nextImage")
-    if (!isStreaming || isSendingRef.current) return;
+  const sendNextImage = useCallback(async () => {
+    if (!isStreaming || isSendingRef.current || !videoRef.current || !canvasRef.current) return;
 
     isSendingRef.current = true;
-    const imageData = captureImage(video, canvas);
+    const imageData = captureImage(videoRef.current, canvasRef.current);
 
     if (imageData) {
       try {
         const apiData = await sendImage(imageData, endpoint);
         console.log(apiData)
         isSendingRef.current = false;
-        sendNextImage(video, canvas);
-        // if (isStreaming) { // Check if still streaming after response
-        //   timeoutRef.current = window.setTimeout(() => {
-        //   }, interval);
-        // }
+        sendNextImage();
+
       } catch (error) {
         console.error('Failed to send image:', error);
       }
@@ -32,28 +29,32 @@ export const useWebcamStream = (endpoint: string) => {
   const startStream = useCallback(async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ 
-        video: { facingMode: 'user' }
+        video: true,
+        audio: false
       });
-      streamRef.current = stream;
-      setIsStreaming(true);
-      return stream;
-    } catch (error) {
-      console.error('Error accessing webcam:', error);
-      return null;
+      
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        setIsStreaming(true);
+      }
+    } catch (err) {
+      console.error("Error accessing webcam:", err);
     }
   }, []);
 
   const stopStream = useCallback(() => {
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach(track => track.stop());
-      streamRef.current = null;
+    if (videoRef.current && videoRef.current.srcObject) {
+      const tracks = (videoRef.current.srcObject as MediaStream).getTracks();
+      tracks.forEach(track => track.stop());
+      videoRef.current.srcObject = null;
+      setIsStreaming(false);
+      isSendingRef.current = false
     }
-    
-    setIsStreaming(false);
-    isSendingRef.current = false;
   }, []);
 
   return {
+    canvasRef,
+    videoRef,
     isStreaming,
     startStream,
     stopStream,

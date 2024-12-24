@@ -1,0 +1,4 @@
+opencv-python-headless
+numpy
+Flask==2.3.3
+Flask-CORS==3.0.10

@@ -3,7 +3,7 @@ import { WebcamStream } from './components/WebcamStream';
 
 function App() {
   // Replace this with your actual WebSocket endpoint
-  const WS_ENDPOINT = 'ws://your-api-endpoint/stream';
+  const WS_ENDPOINT = 'http://localhost:5001';
 
   return (
     <div className="min-h-screen bg-gray-100 flex items-center justify-center">
