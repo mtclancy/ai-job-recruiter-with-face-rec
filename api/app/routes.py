@@ -2,7 +2,9 @@ import base64
 import cv2
 import numpy as np
 from flask import Blueprint, request, jsonify
-from app.face_detect import detect_faces, detect_faces_dnn
+from app.face_detect import detect_faces
+from app.db import db
+from data.face import Face
 
 main = Blueprint('main', __name__)
 
@@ -21,7 +23,6 @@ def detect_faces_endpoint():
     try:
         # Extract Base64 string from Data URL
         base64_data = data['image'].split(',')[1]
-        print(base64_data)
         # Decode Base64 string to binary image data
         image_data = base64.b64decode(base64_data)
 
@@ -36,6 +37,12 @@ def detect_faces_endpoint():
         return jsonify(results), 200
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+
+@main.route('/test-db', methods=['GET'])
+def test_db():
+    faces = db.session.query(Face).all()
+    return jsonify(faces)
+
 
 @main.route('/save-image', methods=['POST'])
 def save_image():

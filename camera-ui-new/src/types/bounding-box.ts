@@ -6,5 +6,6 @@ export interface BoxResponse {
 }
 
 export interface FaceBox {
-    box: [x: number, y: number, width: number, height: number];
+    bounding_box: [x: number, y: number, width: number, height: number];
+    name: string
   }

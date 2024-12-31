@@ -5,10 +5,13 @@ RUN apt-get update && apt-get install -y \
     libglib2.0-0 \
     libsm6 \
     libxrender1 \
+    build-essential \
     libxext6 \
     libjpeg-dev \
     libpng-dev && \
     apt-get clean
+
+RUN apt-get install -y cmake
 
 WORKDIR /usr/src/app
 
@@ -16,6 +19,8 @@ COPY requirements.txt ./
 
 RUN pip install --no-cache-dir -r requirements.txt
 
+COPY models/dlib_face_recognition_resnet_model_v1.dat /models/
+COPY models/shape_predictor_68_face_landmarks.dat /models/
 COPY . .
 
 EXPOSE 5000

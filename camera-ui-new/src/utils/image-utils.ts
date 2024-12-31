@@ -41,11 +41,11 @@ function drawBoundingBoxes(faces: FaceBox[], canvasRef: HTMLCanvasElement) {
       if(context) {
         context.strokeStyle = "red"; // Color of the box
         context.lineWidth = 5;
-        faces.forEach((box: any) => {
-          const x = box.box[0]
-          const y = box.box[1]
-          const width = box.box[2]
-          const height = box.box[3]
+        faces.forEach((box: FaceBox) => {
+          const x = box.bounding_box[0]
+          const y = box.bounding_box[1]
+          const width = box.bounding_box[2]
+          const height = box.bounding_box[3]
           context.strokeRect(x, y, width, height);
         });
       }

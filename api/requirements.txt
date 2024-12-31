@@ -1,4 +1,9 @@
 opencv-python-headless
 numpy
+dlib
 Flask==2.3.3
 Flask-CORS==3.0.10
+Flask-SQLAlchemy
+SQLAlchemy
+psycopg2-binary
+pgvector

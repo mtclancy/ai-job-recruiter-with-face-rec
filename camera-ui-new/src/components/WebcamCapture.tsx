@@ -1,5 +1,5 @@
 import React from 'react';
-import { Camera, CameraOff, Camera as CameraIcon } from 'lucide-react';
+import { Camera, CameraOff } from 'lucide-react';
 import { useBrainContext } from '../context/brain-context';
 
 const WebcamCapture: React.FC = () => {
