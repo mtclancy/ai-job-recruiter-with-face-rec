@@ -47,7 +47,22 @@ services:
     depends_on:
       - db
     environment:
-      # Your Python code can reference these to connect to Postgres
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_NAME=face_db
+      - DB_USER=face_user
+      - DB_PASSWORD=face_password
+    
+  cron-job-app:
+    build:
+      context: ./cron-jobs
+      dockerfile: Dockerfile
+    container_name: cron_job
+    ports:
+      - "5002:5000"
+    depends_on:
+      - db
+    environment:
       - DB_HOST=db
       - DB_PORT=5432
       - DB_NAME=face_db

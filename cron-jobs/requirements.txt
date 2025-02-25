@@ -1,0 +1,7 @@
+Flask==2.3.3
+Flask-SQLAlchemy
+Flask-APScheduler
+SQLAlchemy
+psycopg2-binary
+pgvector
+petname

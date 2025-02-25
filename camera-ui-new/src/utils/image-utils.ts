@@ -39,14 +39,26 @@ export const captureImage = (video: HTMLVideoElement, canvas: HTMLCanvasElement)
 function drawBoundingBoxes(faces: FaceBox[], canvasRef: HTMLCanvasElement) {
   const context = canvasRef.getContext("2d");
       if(context) {
-        context.strokeStyle = "red"; // Color of the box
         context.lineWidth = 5;
         faces.forEach((box: FaceBox) => {
+          const color =  box.match ? "green" : "red";
+
+          context.strokeStyle = color;
           const x = box.bounding_box[0]
           const y = box.bounding_box[1]
           const width = box.bounding_box[2]
           const height = box.bounding_box[3]
           context.strokeRect(x, y, width, height);
+
+          const textHeight = 24;
+          const padding = 5;
+
+          context.fillStyle = "black";
+          context.fillRect(x - padding, y - textHeight - (8 + padding), width, textHeight + 2 * padding);
+          
+          context.font = "bold 16px Arial";
+          context.fillStyle = "white";
+          context.fillText(box.person.name, x, y - 10);
         });
       }
 }

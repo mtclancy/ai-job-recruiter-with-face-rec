@@ -1,0 +1,13 @@
+from flask import Flask
+from app.db import db
+from app.jobs import create_job_scheduler
+from app.service import register_services
+def create_app():
+    app = Flask(__name__)
+    app.config.from_object('app.config.Config')
+    db.init_app(app)
+    register_services(app)
+    scheduler = create_job_scheduler(app)
+    scheduler.start()
+
+    return app

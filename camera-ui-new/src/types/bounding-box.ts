@@ -7,5 +7,10 @@ export interface BoxResponse {
 
 export interface FaceBox {
     bounding_box: [x: number, y: number, width: number, height: number];
-    name: string
+    match: boolean;
+    person: {
+        name: string;
+        person_id: string;
+    }
+
   }
