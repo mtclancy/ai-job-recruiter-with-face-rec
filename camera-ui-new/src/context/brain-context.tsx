@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useState, ReactNode, useRef, useCallback } from 'react';
+import React, { createContext, useContext, useState, ReactNode, useRef, useCallback, useEffect } from 'react';
 import { cameraReady, checkForFaces } from '../utils/image-utils';
+import { FaceBox } from '../types/bounding-box';
 
 interface BrainContextProps {
   isStreaming: boolean;
@@ -17,19 +18,32 @@ interface BrainContextProviderProps {
 
 export function BrainContextProvider({ children }: BrainContextProviderProps) {
   const [isStreaming, setIsStreaming] = useState(false);
+  const [faceHashMap, setFaceHashMap] = useState(new Map())
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
+  useEffect(() => {
+    console.log(faceHashMap)
+  }, [faceHashMap])
+
   const wakeUpAgent = async () => {
     await startWebcam();
-    const faces = await beginContextLoop();
-    console.log(faces)
+    await beginContextLoop();
   }
 
   const beginContextLoop = async () => {
     while(true) {
       if(videoRef.current && canvasRef.current) {
-        await checkForFaces(videoRef.current, canvasRef.current)
+        const faces = await checkForFaces(videoRef.current, canvasRef.current);
+        faces.forEach((f: FaceBox) => {
+          if(f.match) {
+            setFaceHashMap((prevMap) => {
+              const newMap = new Map(prevMap);
+              newMap.set(f.person.person_id, f.person); 
+              return newMap;
+            });
+          }
+        })
         await new Promise<void>((resolve) => setTimeout(resolve, 500));
       } 
     }
