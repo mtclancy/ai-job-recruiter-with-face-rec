@@ -90,7 +90,8 @@ def check_for_face_match(embedding):
     return {
         "match": False,
         "name": "unknown",
-        "person_id": None
+        "person_id": None,
+        "auto_generated_name": False
     }
 
 class DetectedFace:
