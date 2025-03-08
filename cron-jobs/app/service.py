@@ -40,11 +40,11 @@ def process_face(face):
 
 def save_new_person(face):
     name = petname.Generate(2, separator="-")
-    new_row = Person(name=name, face_embedding=face.face_embedding)
+    new_row = Person(name=name, face_embedding=face.face_embedding, auto_generated_name=True)
     db.session.add(new_row)
     db.session.commit()
 
 def save_existing_person(person, face):
-    new_row = Person(person_id=person.person_id, name=person.name, face_embedding=face.face_embedding)
+    new_row = Person(person_id=person.person_id, name=person.name, face_embedding=face.face_embedding, auto_generated_name=True)
     db.session.add(new_row)
     db.session.commit()

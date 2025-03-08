@@ -17,10 +17,10 @@ services:
     image: dpage/pgadmin4:latest
     container_name: pgadmin
     environment:
-      PGADMIN_DEFAULT_EMAIL: admin@admin.com  # Set your default pgAdmin login email
-      PGADMIN_DEFAULT_PASSWORD: admin        # Set your default pgAdmin password
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
     ports:
-      - "8080:80"                            # Maps pgAdmin to localhost:8080
+      - "8080:80"
     depends_on:
       - db
 
