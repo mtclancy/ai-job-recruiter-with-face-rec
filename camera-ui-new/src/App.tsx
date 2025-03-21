@@ -1,14 +1,33 @@
+
+import AssistantTextBox from './components/AssistantTextBox';
+import SubmitButton from './components/SubmitButton';
+import UserTextBox from './components/UserTextBox';
 import WebcamCapture from './components/WebcamCapture';
 
 function App() {
   return (
-      <div className="min-h-screen bg-gray-100">
-        <div className="container mx-auto py-8">
-          <h1 className="text-3xl font-bold text-center mb-8">Webcam Capture</h1>
-          <WebcamCapture />
+    <div className="min-h-screen bg-gray-100">
+      <div className="container mx-auto py-8">
+        <h1 className="text-3xl font-bold text-center mb-8">Robo Assistant</h1>
+
+        {/* Flex container for side-by-side layout */}
+        <div className="flex flex-col lg:flex-row gap-8 items-start">
+          {/* Left side: Webcam */}
+          <div className="flex-1">
+            <WebcamCapture />
+          </div>
+
+          {/* Right side: Textbox */}
+          <div className="w-full lg:w-1/3">
+            <AssistantTextBox title='Assistant'/>
+            <UserTextBox title='User'/>
+            <SubmitButton />
+          </div>
         </div>
+      </div>
     </div>
   );
 }
+
 
 export default App;

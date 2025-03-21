@@ -46,12 +46,8 @@ services:
       - "5001:5000"
     depends_on:
       - db
-    environment:
-      - DB_HOST=db
-      - DB_PORT=5432
-      - DB_NAME=face_db
-      - DB_USER=face_user
-      - DB_PASSWORD=face_password
+    env_file:
+      - .env 
     
   cron-job-app:
     build:

@@ -2,7 +2,7 @@ import { FaceBox } from "../types/bounding-box";
 
 export const checkForFaces = async (video: HTMLVideoElement, canvas: HTMLCanvasElement): Promise<FaceBox[]> => {
   const image = captureImage(video, canvas);
-  const faces: FaceBox[] = await sendImage(image, "http://localhost:5001");
+  const faces: FaceBox[] = await sendImage(image);
   drawBoundingBoxes(faces, canvas);
   return faces;
 }
@@ -24,8 +24,8 @@ export const captureImage = (video: HTMLVideoElement, canvas: HTMLCanvasElement)
     return data
   };
   
-  export const sendImage = async (imageData: string, endpoint: string): Promise<FaceBox[]> => {
-    const faces = await fetch(`${endpoint}/detect-faces`, {
+  export const sendImage = async (imageData: string): Promise<FaceBox[]> => {
+    const faces = await fetch(`${import.meta.env.VITE_API_URL}/detect-faces`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

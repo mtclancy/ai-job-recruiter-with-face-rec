@@ -16,7 +16,7 @@ shape_predictor = dlib.shape_predictor(LANDMARK_MODEL_PATH)
 
 app = None
 
-def register_service(flask_app):
+def register_face_detect(flask_app):
     global app
     app = flask_app  # Store app in the global variable
     app.logger.info("Service is registered!")

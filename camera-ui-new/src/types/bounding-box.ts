@@ -11,6 +11,7 @@ export interface FaceBox {
     person: {
         name: string;
         person_id: string;
+        auto_generated_name: boolean;
     }
 
   }
