@@ -15,3 +15,21 @@ CREATE TABLE person (
 );
 
 CREATE INDEX idx_person_person_id ON person (person_id);
+
+CREATE TABLE conversations (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    person_id UUID NOT NULL,
+    thread_id VARCHAR(255) NOT NULL,
+    assistant_id VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT now()
+);
+
+CREATE TABLE conversation_summary (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    person_id UUID NOT NULL,
+    thread_id VARCHAR(255) NOT NULL,
+    assistant_id VARCHAR(255) NOT NULL,
+    summary_text VARCHAR NOT NULL,
+    summary_embedding VECTOR(1536) NOT NULL,
+    created_at TIMESTAMP DEFAULT now()
+);

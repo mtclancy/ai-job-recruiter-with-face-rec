@@ -1,10 +1,14 @@
 
 import AssistantTextBox from './components/AssistantTextBox';
+import AudioRecorder from './components/mediaRecorder';
+import Spinner from './components/Spinner';
 import SubmitButton from './components/SubmitButton';
 import UserTextBox from './components/UserTextBox';
 import WebcamCapture from './components/WebcamCapture';
+import { useBrainContext } from './context/brain-context';
 
 function App() {
+  const {loading} = useBrainContext();
   return (
     <div className="min-h-screen bg-gray-100">
       <div className="container mx-auto py-8">
@@ -21,7 +25,14 @@ function App() {
           <div className="w-full lg:w-1/3">
             <AssistantTextBox title='Assistant'/>
             <UserTextBox title='User'/>
-            <SubmitButton />
+            { loading ? 
+              <Spinner /> : 
+              <>
+                <AudioRecorder />
+                <div className='mt-8 '>
+                  <SubmitButton />
+                </div>
+              </>}
           </div>
         </div>
       </div>

@@ -58,13 +58,8 @@ services:
       - "5002:5000"
     depends_on:
       - db
-    environment:
-      - DB_HOST=db
-      - DB_PORT=5432
-      - DB_NAME=face_db
-      - DB_USER=face_user
-      - DB_PASSWORD=face_password
-
+    env_file:
+      - .env
 volumes:
   db-data:
     driver: local

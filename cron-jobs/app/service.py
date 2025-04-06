@@ -2,8 +2,14 @@ import uuid
 from app.db import db
 from data.face import Face
 from data.person import Person
+from data.conversation_summary import ConversationSummary
+from app.openai import openai_client
+from app.summary import Summary
 from sqlalchemy import select
+from app.assistants import Assistant
 import petname
+import time
+import json
 
 app = None
 
@@ -48,3 +54,46 @@ def save_existing_person(person, face):
     new_row = Person(person_id=person.person_id, name=person.name, face_embedding=face.face_embedding, auto_generated_name=True)
     db.session.add(new_row)
     db.session.commit()
+
+def save_conversation_summary(summary):
+    embedding = summary.generateEmbedding()
+    new_row = ConversationSummary(
+        thread_id=summary.thread_id,
+        person_id=summary.person_id,
+        assistant_id=summary.assistant_id,
+        summary_text=summary.summary_text,
+        summary_embedding=embedding
+    )
+    db.session.add(new_row)
+    db.session.commit()
+
+def wait_for_openai_response(run):
+    attempts = 0
+    status = run.status
+    while status != 'completed':
+        attempts = attempts + 1
+        run = openai_client.beta.threads.runs.retrieve(thread_id=run.thread_id, run_id=run.id)
+        status = run.status
+        app.logger.info(f"attempts: {attempts}, status: {status}")
+        time.sleep(1)
+        if attempts > 10:
+            status = 'failed'
+            break
+    
+    if(status == 'completed'):
+        messages = openai_client.beta.threads.messages.list(thread_id=run.thread_id)
+        for message in messages.data:
+            app.logger.info(message)
+            if message.content[0].type == 'text':
+                return message.content[0].text.value
+    return None
+
+def get_summary_instructions(assistant_id):
+    instructions = None
+    if assistant_id == Assistant.JOB_POST.value:
+        instructions = "Task: This is a conversation about the creation of a new job posting.  Please parse the conversation and return a detailed description of the job that could be posted on a job board."
+    if assistant_id == Assistant.RECRUITER.value:
+        instructions = "Task: This is a conversation between a job applicant and a recruiter.  Please parse the conversation and summarize any information that would be useful for the hiring team, as well as information that will be useful for future conversations with the applicant."
+    if assistant_id == Assistant.GENERALIST.value:
+        instructions = "Task: Please parse the following conversation between an assistant and user.  Summarize the conversation so that the user and assistant can pick up the discussion where they left off later."
+    return instructions

@@ -2,7 +2,9 @@ import React, { createContext, useContext, useState, ReactNode, useRef, useEffec
 import { cameraReady, checkForFaces } from '../utils/image-utils';
 import { FaceBox } from '../types/bounding-box';
 import { UnknownPersonEvent } from '../event-types/unknown-person';
-import { NamePromptResponse, promptForName } from '../utils/chat-utils';
+import { getAudioFile, promptCompletion, promptForName } from '../utils/chat-utils';
+import { NamePromptData, PromptData, PromptResponse } from '../types/chat';
+import { KnownPersonEvent } from '../event-types/known-person';
 
 interface BrainContextProps {
   isStreaming: boolean;
@@ -14,7 +16,11 @@ interface BrainContextProps {
   setAssistantInput: (input: string) => void;
   userInput: MutableRefObject<string>;
   setUserInput: (input: string) => void;
-  submitButtonClick: () => void;
+  currentThread: MutableRefObject<string|null>;
+  clearCurrentThread: () => void;
+  userInputDisplay: string;
+  loading: boolean,
+  setLoading: (input: boolean) => void;
 }
 
 const BrainContext = createContext<BrainContextProps | undefined>(undefined);
@@ -25,24 +31,34 @@ interface BrainContextProviderProps {
 
 export function BrainContextProvider({ children }: BrainContextProviderProps) {
   const [isStreaming, setIsStreaming] = useState(false);
-  const unknownPeople = useRef<UnknownPersonEvent[]>([]);
+  const unknownPeople = useRef<UnknownPersonEvent>();
+  const knownPeopleEvents = useRef<KnownPersonEvent>();
   const processingName = useRef<boolean>(false);
   const [newEvent, setNewEvent] = useState<string>();
+  const currentThread = useRef<string | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [loading, setLoading] = useState(false);
   const [assistantInput, setAssistantInput] = useState("");
+  const [userInputDisplay, setUserInputDisplay] = useState("");
   const userInput = useRef("");
+
   const setUserInput = (input: string) => {
     userInput.current = input;
-  }
-  const submitButtonClick = () => {
+    setUserInputDisplay(input);
     if(processingName.current) {
       processingName.current = false;
     }
+    if(!unknownPeople.current && knownPeopleEvents.current) {
+      knownPeopleEvents.current.processConversation = true;
+    }
+    setLoading(false)
+  }
+  
+  const clearCurrentThread = () => {
+    currentThread.current = null
   }
 
-
-  
   const wakeUpAgent = async () => {
     await startWebcam();
     beginContextLoop();
@@ -51,38 +67,24 @@ export function BrainContextProvider({ children }: BrainContextProviderProps) {
 
   const beginContextLoop = async () => {
     while(true) {
-      if(videoRef.current && canvasRef.current) {
-        const faces = await checkForFaces(videoRef.current, canvasRef.current);
-        faces.forEach((f: FaceBox) => {
-          if(f.match && f.person.auto_generated_name) {
-            const isProcessing = unknownPeople.current.find((p) => p.personId === f.person.person_id);
-            if(!isProcessing) {
-              unknownPeople.current.push(new UnknownPersonEvent(f.person.person_id, f.person.name))
-              setNewEvent(f.person.person_id)
-            }
-          }
-        })
-        await new Promise<void>((resolve) => setTimeout(resolve, 800));
-      } 
+      await updateFaceContext();
+      if (!unknownPeople.current && !knownPeopleEvents.current) {
+        await new Promise<void>((resolve) => setTimeout(resolve, 500));
+      } else {
+        await new Promise<void>((resolve) => setTimeout(resolve, 3000));
+      }
     }
   }
 
   const beginEventLoop = async () => {
     while(true) {
-      if(unknownPeople.current.length > 0 && !processingName.current) {
-        processingName.current = true;
-        unknownPeople.current[0].userCurrentResponse = userInput.current;
-        const response: NamePromptResponse = await promptForName(unknownPeople.current[0]);
-        unknownPeople.current[0].promptedForName = true;
-        unknownPeople.current[0].spellingVerified = response.openai_response.spelling_verified;
-        unknownPeople.current[0].threadId = response.thread_id;
-        setAssistantInput(response.openai_response.text_response);
-        if(unknownPeople.current[0].spellingVerified) {
-          unknownPeople.current.shift();
-          processingName.current = false;
-        }
+      if(unknownPeople.current && !processingName.current) {
+        await processUnkownPerson();
       }
-      await new Promise<void>((resolve) => setTimeout(resolve, 5000));
+      if(knownPeopleEvents.current && knownPeopleEvents.current.processConversation && !processingName.current) {
+        await processConversation();
+      }
+      await new Promise<void>((resolve) => setTimeout(resolve, 3000));
     }
   }
 
@@ -109,14 +111,14 @@ export function BrainContextProvider({ children }: BrainContextProviderProps) {
     }
   };
   
-    const stopWebcam = () => {
-      if (videoRef.current && videoRef.current.srcObject) {
-        const tracks = (videoRef.current.srcObject as MediaStream).getTracks();
-        tracks.forEach(track => track.stop());
-        videoRef.current.srcObject = null;
-        setIsStreaming(false);
-      }
-    };
+  const stopWebcam = () => {
+    if (videoRef.current && videoRef.current.srcObject) {
+      const tracks = (videoRef.current.srcObject as MediaStream).getTracks();
+      tracks.forEach(track => track.stop());
+      videoRef.current.srcObject = null;
+      setIsStreaming(false);
+    }
+  };
   
   const value = {
     isStreaming,
@@ -128,7 +130,11 @@ export function BrainContextProvider({ children }: BrainContextProviderProps) {
     setAssistantInput,
     userInput,
     setUserInput,
-    submitButtonClick
+    currentThread,
+    clearCurrentThread,
+    userInputDisplay,
+    loading,
+    setLoading
   };
 
   return (
@@ -136,6 +142,59 @@ export function BrainContextProvider({ children }: BrainContextProviderProps) {
       {children}
     </BrainContext.Provider>
   );
+
+  async function updateFaceContext() {
+    if(videoRef.current && canvasRef.current) {
+      const faces = await checkForFaces(videoRef.current, canvasRef.current);
+      faces.forEach((f: FaceBox) => {
+        if (f.match && f.person.auto_generated_name) {
+          if (!unknownPeople.current) {
+            unknownPeople.current = new UnknownPersonEvent(f.person.person_id, f.person.name);
+            setNewEvent(f.person.person_id);
+          }
+        }
+        if (f.match && !f.person.auto_generated_name) {
+          if (!knownPeopleEvents.current) {
+            knownPeopleEvents.current = new KnownPersonEvent(f.person.person_id, f.person.name);
+          }
+        }
+      });
+    }
+  }
+
+  async function processUnkownPerson() {
+    if(unknownPeople.current) {
+      processingName.current = true;
+      unknownPeople.current.userCurrentResponse = userInput.current;
+      setLoading(true);
+      const response: PromptResponse<NamePromptData> = await promptForName(unknownPeople.current);
+      unknownPeople.current.promptedForName = true;
+      unknownPeople.current.spellingVerified = response.openai_response.spelling_verified;
+      unknownPeople.current.threadId = response.thread_id;
+      setAssistantInput(response.openai_response.text_response);
+      await getAudioFile(response.audio_id);
+      if (unknownPeople.current.spellingVerified) {
+        unknownPeople.current = undefined;
+        processingName.current = false;
+      }
+      setLoading(false);
+    }
+  }
+
+  async function processConversation() {
+    if(knownPeopleEvents.current) {
+      knownPeopleEvents.current.userCurrentResponse = userInput.current
+      setLoading(true);
+      const response: PromptResponse<PromptData> = await promptCompletion(knownPeopleEvents.current);
+      knownPeopleEvents.current.threadId = response.thread_id;
+      knownPeopleEvents.current.assistantId = response.assistant_id;
+      currentThread.current = response.thread_id;
+      setAssistantInput(response.openai_response.text_response);
+      await getAudioFile(response.audio_id);
+      knownPeopleEvents.current.processConversation = false
+      setLoading(false);
+    }
+  }
 }
 
 export function useBrainContext() {
