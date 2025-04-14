@@ -16,6 +16,13 @@ CREATE TABLE person (
 
 CREATE INDEX idx_person_person_id ON person (person_id);
 
+CREATE TABLE hiring_admin (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    person_id UUID NOT NULL DEFAULT gen_random_uuid()
+);
+
+CREATE INDEX idx_hiring_person_id ON hiring_admin (person_id);
+
 CREATE TABLE conversations (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     person_id UUID NOT NULL,

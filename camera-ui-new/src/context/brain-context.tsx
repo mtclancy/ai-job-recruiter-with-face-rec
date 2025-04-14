@@ -21,6 +21,7 @@ interface BrainContextProps {
   userInputDisplay: string;
   loading: boolean,
   setLoading: (input: boolean) => void;
+  stopAudio: () => void;
 }
 
 const BrainContext = createContext<BrainContextProps | undefined>(undefined);
@@ -41,6 +42,7 @@ export function BrainContextProvider({ children }: BrainContextProviderProps) {
   const [loading, setLoading] = useState(false);
   const [assistantInput, setAssistantInput] = useState("");
   const [userInputDisplay, setUserInputDisplay] = useState("");
+  const audioFile = useRef<HTMLAudioElement>();
   const userInput = useRef("");
 
   const setUserInput = (input: string) => {
@@ -57,6 +59,12 @@ export function BrainContextProvider({ children }: BrainContextProviderProps) {
   
   const clearCurrentThread = () => {
     currentThread.current = null
+  }
+
+  const stopAudio = () => {
+    if(audioFile.current) {
+      audioFile.current.pause();
+    }
   }
 
   const wakeUpAgent = async () => {
@@ -134,7 +142,8 @@ export function BrainContextProvider({ children }: BrainContextProviderProps) {
     clearCurrentThread,
     userInputDisplay,
     loading,
-    setLoading
+    setLoading,
+    stopAudio
   };
 
   return (
@@ -172,7 +181,7 @@ export function BrainContextProvider({ children }: BrainContextProviderProps) {
       unknownPeople.current.spellingVerified = response.openai_response.spelling_verified;
       unknownPeople.current.threadId = response.thread_id;
       setAssistantInput(response.openai_response.text_response);
-      await getAudioFile(response.audio_id);
+      await playAudio(response);
       if (unknownPeople.current.spellingVerified) {
         unknownPeople.current = undefined;
         processingName.current = false;
@@ -190,10 +199,17 @@ export function BrainContextProvider({ children }: BrainContextProviderProps) {
       knownPeopleEvents.current.assistantId = response.assistant_id;
       currentThread.current = response.thread_id;
       setAssistantInput(response.openai_response.text_response);
-      await getAudioFile(response.audio_id);
+      await playAudio(response);
       knownPeopleEvents.current.processConversation = false
       setLoading(false);
     }
+  }
+
+  async function playAudio(response: PromptResponse<PromptData>) {
+    const audio = await getAudioFile(response.audio_id);
+    audioFile.current = audio;
+    audioFile.current.playbackRate = 1.25;
+    audioFile.current.play();
   }
 }
 

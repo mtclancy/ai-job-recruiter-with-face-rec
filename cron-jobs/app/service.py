@@ -91,9 +91,9 @@ def wait_for_openai_response(run):
 def get_summary_instructions(assistant_id):
     instructions = None
     if assistant_id == Assistant.JOB_POST.value:
-        instructions = "Task: This is a conversation about the creation of a new job posting.  Please parse the conversation and return a detailed description of the job that could be posted on a job board."
-    if assistant_id == Assistant.RECRUITER.value:
-        instructions = "Task: This is a conversation between a job applicant and a recruiter.  Please parse the conversation and summarize any information that would be useful for the hiring team, as well as information that will be useful for future conversations with the applicant."
-    if assistant_id == Assistant.GENERALIST.value:
-        instructions = "Task: Please parse the following conversation between an assistant and user.  Summarize the conversation so that the user and assistant can pick up the discussion where they left off later."
+        instructions = "Task: This is a conversation about the creation of a new job posting. Please parse the conversation and return a detailed description of the job that could be posted on a job board."
+    elif assistant_id == Assistant.RECRUITER.value:
+        instructions = "Task: This is a conversation between a job applicant and a recruiter. Please parse the conversation and summarize any information that would be useful for the hiring team, as well as information that will be useful for future conversations with the applicant. Be sure to include the candidates name in the summary."
+    elif assistant_id == Assistant.GENERALIST.value:
+        instructions = "Task: Please parse the following conversation between an assistant and user. Summarize the conversation so that the user and assistant can pick up the discussion where they left off later. Be sure to include the users name in the summary."
     return instructions

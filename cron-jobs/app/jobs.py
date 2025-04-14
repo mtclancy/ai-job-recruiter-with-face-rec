@@ -20,11 +20,6 @@ def register_jobs(scheduler, app):
               process_face(fr)
               delete_face(fr.id)
 
-    @scheduler.task('interval', id='do_job_2', seconds=15, misfire_grace_time=900)
-    def job2():
-        app.logger.info('Job 2 executed')
-
-
 def create_job_scheduler(app):
         scheduler = APScheduler()
         register_jobs(scheduler, app)

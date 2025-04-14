@@ -42,4 +42,4 @@ def process_conversation(thread_id):
     response = wait_for_openai_response(run)
     summary = Summary(thread_id, process_data.person_id, assistant_id, response)
     save_conversation_summary(summary)
-    return jsonify({"response": "conversation saved"})
+    return jsonify({"response": "conversation saved"}), 200

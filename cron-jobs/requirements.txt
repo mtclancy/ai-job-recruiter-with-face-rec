@@ -1,4 +1,5 @@
 Flask==2.3.3
+Flask-CORS==3.0.10
 Flask-SQLAlchemy
 Flask-APScheduler
 SQLAlchemy

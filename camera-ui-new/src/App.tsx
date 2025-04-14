@@ -2,6 +2,7 @@
 import AssistantTextBox from './components/AssistantTextBox';
 import AudioRecorder from './components/mediaRecorder';
 import Spinner from './components/Spinner';
+import StopAudio from './components/StopAudio';
 import SubmitButton from './components/SubmitButton';
 import UserTextBox from './components/UserTextBox';
 import WebcamCapture from './components/WebcamCapture';
@@ -24,6 +25,7 @@ function App() {
           {/* Right side: Textbox */}
           <div className="w-full lg:w-1/3">
             <AssistantTextBox title='Assistant'/>
+            <StopAudio />
             <UserTextBox title='User'/>
             { loading ? 
               <Spinner /> : 

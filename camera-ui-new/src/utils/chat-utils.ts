@@ -34,10 +34,9 @@ export async function promptCompletion(person: KnownPersonEvent): Promise<Prompt
   return response.json()
 }
 
-export async function getAudioFile(audioId: string): Promise<void> {
+export async function getAudioFile(audioId: string): Promise<HTMLAudioElement> {
     const audio = new Audio(`${import.meta.env.VITE_API_URL}/tts/audio/${audioId}`);
-    audio.playbackRate = 1.25;
-    audio.play();
+    return audio;
 }
 
 export async function transcribeAudio(formData: FormData): Promise<any> {

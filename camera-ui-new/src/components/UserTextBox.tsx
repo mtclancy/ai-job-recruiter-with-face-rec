@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useBrainContext } from '../context/brain-context';
+import Markdown from 'react-markdown';
 
 const UserTextBox: React.FC<{title: string}> = ({ title }) => {
   const {userInputDisplay } = useBrainContext()
@@ -8,12 +9,16 @@ const UserTextBox: React.FC<{title: string}> = ({ title }) => {
   return (
     <div className="p-4">
         <p className="mt-2 text-gray-600">{title}</p>
-        <textarea
-            value={userInputDisplay}
-            disabled={true}
-            placeholder="Type something..."
-            className="border border-gray-300 rounded px-3 py-2 w-full"
-        />
+        <div
+          className="w-full p-2 border rounded resize-none bg-white text-gray-800 font-mono whitespace-pre-wrap max-h-64 overflow-auto"
+          style={{
+            minHeight: '150px',
+            fontFamily: 'inherit',
+            cursor: 'not-allowed',
+          }}
+        >
+          <Markdown>{userInputDisplay}</Markdown>
+      </div>
     </div>
   );
 }

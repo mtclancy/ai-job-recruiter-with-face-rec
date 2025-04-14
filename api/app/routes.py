@@ -6,10 +6,18 @@ from app.face_detect import detect_faces
 from app.db import db
 from app.openai import openai_client
 from data.face import Face
-from app.service import update_name, reset_data, wait_for_openai_response, get_audio_id, audio_store, get_assistant_id, save_conversation, get_conversation_context, get_messages
-import json
-import time
-import uuid
+from app.service import (
+    update_name,
+    reset_data,
+    wait_for_openai_response, 
+    get_audio_id, 
+    audio_store, 
+    get_assistant_id, 
+    save_conversation, 
+    get_conversation_context, 
+    get_messages,
+    get_person
+)
 import io
 import tempfile
 import os
@@ -109,7 +117,7 @@ def prompt_for_name():
             }
         )
     
-    response = wait_for_openai_response(run)
+    response = wait_for_openai_response(run, None)
     audio_id = get_audio_id(response['text_response'])
 
     if response['spelling_verified']:
@@ -140,10 +148,9 @@ def prompt_completion():
         )
     else:
         assistant_id = get_assistant_id(data)
+        person = get_person(data['person_id'])
         past_context = get_conversation_context(data['person_id'], assistant_id)
-        app.logger.info(past_context)
-        messages = get_messages(past_context, data['user_current_response'])
-        app.logger.info(messages)
+        messages = get_messages(past_context, data['user_current_response'], person.name)
         run = openai_client.beta.threads.create_and_run(
             assistant_id=f"{assistant_id}",
             thread={
@@ -152,7 +159,7 @@ def prompt_completion():
         )
         save_conversation(run.thread_id, data['person_id'], assistant_id)
     
-    response = wait_for_openai_response(run)
+    response = wait_for_openai_response(run, data['person_id'])
     audio_id = get_audio_id(response['text_response'])
 
     return jsonify({
