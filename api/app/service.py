@@ -39,7 +39,10 @@ def get_past_conversations(person_id, assistant_id):
     .all())
     
     if len(past_conversations) > 0:
-        summary_block = "\n---\n".join(c.summary_text for c in past_conversations)
+        summary_block = ""
+        for p in past_conversations:
+            person = get_person(person_id)
+            summary_block += f"\n---\n Past discussion with {person.name}: {p.summary_text}"
     return summary_block
 
 def get_available_jobs():
@@ -60,7 +63,10 @@ def get_candidates():
     .order_by(desc(ConversationSummary.created_at))
     .all())
     if len(candidate_descriptions) > 0:
-            candidate_block = "\n---\n".join(c.summary_text for c in candidate_descriptions)
+        candidate_block = ""
+        for c in candidate_descriptions:
+            person = get_person(c.person_id)
+            candidate_block += f"\n--\n Discussion with {person.name}: {c.summary_text}"
     return candidate_block
 
 def get_conversation_context(person_id, assistant_id):
@@ -76,7 +82,7 @@ def get_conversation_context(person_id, assistant_id):
             candidates = get_candidates()
             summary_block = f"Here is a list of available jobs: {available_jobs}  \n--\n Here is a summary of the conversations had with different candidates: {candidates}"
         else:
-            summary_block = "This user is not authorized to review conversations with applicants"
+            summary_block = "This user is not authorized to review conversations with applicants.  Please inform them that you will not be able to process their request."
     else:
         past_conversations = get_past_conversations(person_id, assistant_id)
         summary_block = f"Past conversations: {past_conversations}"

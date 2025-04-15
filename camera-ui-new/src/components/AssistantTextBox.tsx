@@ -8,10 +8,10 @@ const AssistantTextBox: React.FC<{title: string}> = ({ title }) => {
 
 
   return (
-    <div className="p-4">
-        <p className="mt-2 text-gray-600">{title}</p>
+    <div className='mb-2'>
+        <p className="mt-2 font-bold text-gray-600">{title}</p>
         <div
-          className="w-full p-2 border rounded resize-none bg-white text-gray-800 font-mono whitespace-pre-wrap max-h-64 overflow-auto"
+          className="w-full border rounded resize-none bg-white text-gray-800 font-mono whitespace-pre-wrap max-h-64 overflow-auto"
           style={{
             minHeight: '150px',
             fontFamily: 'inherit',

@@ -17,7 +17,7 @@ const SubmitButton: React.FC = () => {
     return (
         <button
             onClick={summarizeConversation}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
+            className="mt-6 bg-blue-500 hover:bg-blue-600 text-white px-5 py-2 rounded-lg mx-auto block"
         >Finish Conversation</button>
 
     )

@@ -13,7 +13,7 @@ function App() {
   return (
     <div className="min-h-screen bg-gray-100">
       <div className="container mx-auto py-8">
-        <h1 className="text-3xl font-bold text-center mb-8">Robo Assistant</h1>
+        <h1 className="text-4xl font-extrabold text-center text-gray-800 mb-6">Facey McAssistant</h1>
 
         {/* Flex container for side-by-side layout */}
         <div className="flex flex-col lg:flex-row gap-8 items-start">
@@ -24,17 +24,21 @@ function App() {
 
           {/* Right side: Textbox */}
           <div className="w-full lg:w-1/3">
-            <AssistantTextBox title='Assistant'/>
-            <StopAudio />
-            <UserTextBox title='User'/>
-            { loading ? 
-              <Spinner /> : 
-              <>
-                <AudioRecorder />
-                <div className='mt-8 '>
-                  <SubmitButton />
-                </div>
-              </>}
+            <div className='mb-8'>
+              <AssistantTextBox title='Assistant'/>
+              <StopAudio />
+            </div>
+            <div>
+              <UserTextBox title='User'/>
+              { loading ? 
+                <Spinner /> : 
+                <>
+                  <AudioRecorder />
+                  <div className='mt-4 '>
+                    <SubmitButton />
+                  </div>
+                </>}
+            </div>
           </div>
         </div>
       </div>

@@ -58,7 +58,11 @@ export function BrainContextProvider({ children }: BrainContextProviderProps) {
   }
   
   const clearCurrentThread = () => {
-    currentThread.current = null
+    currentThread.current = null;
+    setAssistantInput("");
+    setUserInputDisplay("");
+    userInput.current = "";
+    knownPeopleEvents.current = undefined;
   }
 
   const stopAudio = () => {
